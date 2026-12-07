@@ -102,8 +102,8 @@ def fetch_sp500_from_wikipedia() -> list[dict[str, Any]]:
         # Clean up messy values
         if cik and len(cik) > 20:
             cik = cik[:20]
-        if founded and len(founded) > 40:
-            founded = founded[:40]
+        if founded and len(founded) > 50:
+            founded = founded[:50]
         if headquarters and len(headquarters) > 250:
             headquarters = headquarters[:250]
 

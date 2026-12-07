@@ -17,7 +17,7 @@ class Universe(Base):
     headquarters: Mapped[str | None] = mapped_column(String(150))
     date_added: Mapped[date | None] = mapped_column(Date)
     cik: Mapped[str | None] = mapped_column(String(20))
-    founded: Mapped[str | None] = mapped_column(String(20))
+    founded: Mapped[str | None] = mapped_column(String(50))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(

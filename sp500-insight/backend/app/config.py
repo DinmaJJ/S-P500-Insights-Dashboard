@@ -11,7 +11,7 @@ class Settings(BaseSettings):
 
     # Database
     database_url: str = "postgresql+asyncpg://sp500:sp500_secret@localhost:5432/sp500_insight"
-    database_url_sync: str = "postgresql://sp500:sp500_secret@localhost:5432/sp500_insight"
+    database_url_sync: str = "postgresql+psycopg2://sp500:sp500_secret@localhost:5432/sp500_insight"
 
     # App
     secret_key: str = "dev-secret-change-me"
