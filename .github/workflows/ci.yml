@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  stack-smoke-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sp500-insight
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Create an empty .env (real API keys are never stored in the repo)
+        run: touch .env
+
+      - name: Build and start the database and backend
+        run: docker compose up -d --build db backend
+
+      - name: Wait for the database to be healthy
+        run: |
+          for _ in $(seq 1 30); do
+            status=$(docker inspect --format '{{.State.Health.Status}}' sp500-db)
+            if [ "$status" = "healthy" ]; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Database did not become healthy" >&2
+          exit 1
+
+      - name: Run database migrations
+        run: make migrate
+
+      - name: Check the API health endpoint
+        run: |
+          for _ in $(seq 1 15); do
+            if curl -fsS http://localhost:8000/health; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "API did not respond" >&2
+          exit 1
+
+      - name: Show container logs if something failed
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop services
+        if: always()
+        run: docker compose down -v
